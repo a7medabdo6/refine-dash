@@ -1,3 +1,4 @@
+import { DirectionToggle } from "@/components/refine-ui/direction/direction-toggle";
 import { UserAvatar } from "@/components/refine-ui/layout/user-avatar";
 import { ThemeToggle } from "@/components/refine-ui/theme/theme-toggle";
 import {
@@ -35,11 +36,13 @@ function DesktopHeader() {
         "border-b",
         "border-border",
         "bg-sidebar",
-        "pr-3",
+        "ltr:pr-3",
+        "rtl:pl-3",
         "justify-end",
         "z-40"
       )}
     >
+      <DirectionToggle />
       <ThemeToggle />
       <UserDropdown />
     </header>
@@ -64,13 +67,14 @@ function MobileHeader() {
         "border-b",
         "border-border",
         "bg-sidebar",
-        "pr-3",
+        "ltr:pr-3",
+        "rtl:pl-3",
         "justify-between",
         "z-40"
       )}
     >
       <SidebarTrigger
-        className={cn("text-muted-foreground", "rotate-180", "ml-1", {
+        className={cn("text-muted-foreground", "ltr:rotate-180", "rtl:rotate-0", "ltr:ml-1", "rtl:mr-1", {
           "opacity-0": open,
           "opacity-100": !open || isMobile,
           "pointer-events-auto": !open || isMobile,
@@ -90,8 +94,10 @@ function MobileHeader() {
           "transition-discrete",
           "duration-200",
           {
-            "pl-3": !open,
-            "pl-5": open,
+            "ltr:pl-3": !open,
+            "rtl:pr-3": !open,
+            "ltr:pl-5": open,
+            "rtl:pr-5": open,
           }
         )}
       >
@@ -112,7 +118,10 @@ function MobileHeader() {
         </h2>
       </div>
 
-      <ThemeToggle className={cn("h-8", "w-8")} />
+      <div className={cn("flex", "items-center", "gap-2")}>
+        <DirectionToggle className={cn("h-8", "w-8")} />
+        <ThemeToggle className={cn("h-8", "w-8")} />
+      </div>
     </header>
   );
 }

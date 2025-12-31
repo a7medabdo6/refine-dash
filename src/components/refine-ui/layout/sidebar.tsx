@@ -1,5 +1,6 @@
 "use client";
 
+import { useDirection } from "@/components/refine-ui/direction/direction-provider";
 import { Button } from "@/components/ui/button";
 import {
   Collapsible,
@@ -33,9 +34,10 @@ import React from "react";
 export function Sidebar() {
   const { open } = useShadcnSidebar();
   const { menuItems, selectedKey } = useMenu();
+  const { isRTL } = useDirection();
 
   return (
-    <ShadcnSidebar collapsible="icon" className={cn("border-none")}>
+    <ShadcnSidebar collapsible="icon" side={isRTL ? "right" : "left"} className={cn("border-none")}>
       <ShadcnSidebarRail />
       <SidebarHeader />
       <ShadcnSidebarContent
@@ -47,7 +49,8 @@ export function Sidebar() {
           "gap-2",
           "pt-2",
           "pb-2",
-          "border-r",
+          "ltr:border-r",
+          "rtl:border-l",
           "border-border",
           {
             "px-3": open,
@@ -97,7 +100,8 @@ function SidebarItemGroup({ item, selectedKey }: MenuItemProps) {
     <div className={cn("border-t", "border-sidebar-border", "pt-4")}>
       <span
         className={cn(
-          "ml-3",
+          "ltr:ml-3",
+          "rtl:mr-3",
           "block",
           "text-xs",
           "font-semibold",
@@ -134,6 +138,7 @@ function SidebarItemGroup({ item, selectedKey }: MenuItemProps) {
 
 function SidebarItemCollapsible({ item, selectedKey }: MenuItemProps) {
   const { name, children } = item;
+  const { isRTL } = useDirection();
 
   const chevronIcon = (
     <ChevronRight
@@ -144,7 +149,10 @@ function SidebarItemCollapsible({ item, selectedKey }: MenuItemProps) {
         "text-muted-foreground",
         "transition-transform",
         "duration-200",
-        "group-data-[state=open]:rotate-90"
+        {
+          "group-data-[state=open]:rotate-90": !isRTL,
+          "rotate-180 group-data-[state=open]:rotate-90": isRTL,
+        }
       )}
     />
   );
@@ -154,7 +162,7 @@ function SidebarItemCollapsible({ item, selectedKey }: MenuItemProps) {
       <CollapsibleTrigger asChild>
         <SidebarButton item={item} rightIcon={chevronIcon} />
       </CollapsibleTrigger>
-      <CollapsibleContent className={cn("ml-6", "flex", "flex-col", "gap-2")}>
+      <CollapsibleContent className={cn("ltr:ml-6", "rtl:mr-6", "flex", "flex-col", "gap-2")}>
         {children?.map((child: TreeMenuItem) => (
           <SidebarItem
             key={child.key || child.name}
@@ -170,13 +178,14 @@ function SidebarItemCollapsible({ item, selectedKey }: MenuItemProps) {
 function SidebarItemDropdown({ item, selectedKey }: MenuItemProps) {
   const { children } = item;
   const Link = useLink();
+  const { isRTL } = useDirection();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <SidebarButton item={item} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="right" align="start">
+      <DropdownMenuContent side={isRTL ? "left" : "right"} align="start">
         {children?.map((child: TreeMenuItem) => {
           const { key: childKey } = child;
           const isSelected = childKey === selectedKey;
@@ -238,8 +247,10 @@ function SidebarHeader() {
           "transition-discrete",
           "duration-200",
           {
-            "pl-3": !open,
-            "pl-5": open,
+            "ltr:pl-3": !open,
+            "rtl:pr-3": !open,
+            "ltr:pl-5": open,
+            "rtl:pr-5": open,
           }
         )}
       >
@@ -261,7 +272,7 @@ function SidebarHeader() {
       </div>
 
       <ShadcnSidebarTrigger
-        className={cn("text-muted-foreground", "mr-1.5", {
+        className={cn("text-muted-foreground", "ltr:mr-1.5", "rtl:ml-1.5", {
           "opacity-0": !open,
           "opacity-100": open || isMobile,
           "pointer-events-auto": open || isMobile,
@@ -319,7 +330,8 @@ function SidebarButton({
       <span
         className={cn("tracking-[-0.00875rem]", {
           "flex-1": rightIcon,
-          "text-left": rightIcon,
+          "ltr:text-left": rightIcon,
+          "rtl:text-right": rightIcon,
           "line-clamp-1": !rightIcon,
           truncate: !rightIcon,
           "font-normal": !isSelected,
